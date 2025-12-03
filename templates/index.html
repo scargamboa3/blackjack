@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blackjack</title>
+    <style>
+        body {
+            background-color: #006400; /* Dark green background */
+            color: white; /* Makes text readable */
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        h1, h2, p {
+            margin: 10px;
+        }
+
+        button {
+            font-size: 16px;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Blackjack</h1>
+    
+    <h2>Your Hand ({{ hand_value(game['user']) }})</h2>
+    <p>
+        {% for card in game['user'] %}
+            <img src="{{ url_for('static', filename='cards/' + card[1].lower() + '_' + card[0] + '.png') }}" 
+                 width="80" style="margin-right:10px;">
+        {% endfor %}
+    </p>
+
+    <h2>Bot 1 Hand 
+        {% if game['message'] == "" %}
+            (second card hidden)
+        {% else %}
+            ({{ hand_value(game['bot']) }})
+        {% endif %}
+    </h2>
+    <p>
+        {% for card in game['bot'] %}
+            {% if loop.index == 2 and game['message'] == "" %}
+                <!-- Hidden card shows realback.png -->
+                <img src="{{ url_for('static', filename='cards/realback.png') }}" width="80" style="margin-right:10px;">
+            {% else %}
+                <img src="{{ url_for('static', filename='cards/' + card[1].lower() + '_' + card[0] + '.png') }}" 
+                     width="80" style="margin-right:10px;">
+            {% endif %}
+        {% endfor %}
+    </p>
+
+    <p>{{ game['message'] }}</p>
+
+    <form method="POST">
+        <button type="submit" name="action" value="hit">Hit</button>
+        <button type="submit" name="action" value="stay">Stay</button>
+    </form>
+
+    <form method="GET">
+        <button type="submit">New Game</button>
+    </form>
+</body>
+</html>
