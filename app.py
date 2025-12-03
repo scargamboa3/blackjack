@@ -3,19 +3,17 @@ import random
 
 app = Flask(__name__)
 
-# Card suits, ranks, and values
+# card suits, ranks, and values
 suits = ["Hearts", "Diamonds", "Clubs", "Spades"]
 ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
 values = {"2":2,"3":3,"4":4,"5":5,"6":6,"7":7,"8":8,"9":9,"10":10,"J":10,"Q":10,"K":10,"A":11}
 
-def create_deck():
-    """Creates and shuffles a deck of 52 cards"""
+def create_deck(): # shuffle deck
     deck = [(rank, suit) for suit in suits for rank in ranks]
     random.shuffle(deck)
     return deck
 
-def hand_value(hand):
-    """Calculates the total value of a hand, adjusting Aces"""
+def hand_value(hand): # calc. total value, & adjusts aces
     total = sum(values[card[0]] for card in hand)
     aces = sum(1 for card in hand if card[0] == "A")
     while total > 21 and aces > 0:
@@ -23,12 +21,11 @@ def hand_value(hand):
         aces -= 1
     return total
 
-# Global game state
+# global game state
 game_state = {}
 
 def bot_play(state):
-    """Bot hits until reaching 17 or higher"""
-    while hand_value(state["bot"]) < 17:
+    while hand_value(state["bot"]) < 18:
         state["bot"].append(state["deck"].pop())
 
 @app.route("/", methods=["GET", "POST"])
@@ -39,15 +36,12 @@ def home():
         action = request.form.get("action")
         
         if action == "hit":
-            # Player hits
             game_state["user"].append(game_state["deck"].pop())
             if hand_value(game_state["user"]) > 21:
-                # Player busted → Bot plays to reveal cards
                 bot_play(game_state)
                 game_state["message"] = "You busted! Bot 1 wins!"
         
         elif action == "stay":
-            # Player stays → Bot plays
             bot_play(game_state)
             user_total = hand_value(game_state["user"])
             bot_total = hand_value(game_state["bot"])
@@ -62,7 +56,7 @@ def home():
                 game_state["message"] = "It's a tie!"
     
     else:
-        # New game
+        # new game
         deck = create_deck()
         user = [deck.pop(), deck.pop()]
         bot = [deck.pop(), deck.pop()]
